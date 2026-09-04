@@ -1,0 +1,35 @@
+/* ==========================================================================
+   RESET CSS - Elimina los formatos por defecto del navegador
+   ========================================================================== */
+
+/* 1. Modifica la regla de caja y remueve márgenes y rellenos de todos los elementos */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 2. Suaviza el desplazamiento cuando usas enlaces */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 3. Elimina viñetas de las listas <ul> y <ol> */
+ul,
+ol {
+    list-style: none;
+}
+
+/* 4. Quita el subrayado predeterminado de los enlaces */
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* 5. Asegura que las imágenes se adapten correctamente */
+img {
+    max-width: 100%;
+    display: block;
+}
