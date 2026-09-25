@@ -11,18 +11,18 @@ import pe.edu.utp.repository.CelularRepository;
 
 @Service
 public class CelularService {
-	@Autowired
-	private CelularRepository celularRepository;
-	//Metodo para listar celulares
-	public List<Celular> listarTodos(){
-		return celularRepository.findAll();
-	}
-	
-	public Optional<Celular> buscarPorNumeroSerie(String numeroSerie){
-		return celularRepository.findByNumeroSerie(numeroSerie);
-	}
-	
-	public void guardar(Celular celular) {
-		celularRepository.save(celular);
-	}
+    @Autowired 
+    private CelularRepository celularRepository;
+    //Método para listar celulares
+    public List<Celular> listarTodos(){
+        return celularRepository.findAll();
+    }
+    //Método para buscar por numero de serie
+    public Optional<Celular> buscarPorNumeroSerie(String numeroSerie){
+        return celularRepository.findByNumeroSerie(numeroSerie);
+    }
+    //Método para guardar celular 
+    public void guardar(Celular celular){
+        celularRepository.save(celular);
+    }
 }
