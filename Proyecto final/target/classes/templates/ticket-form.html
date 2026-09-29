@@ -57,12 +57,14 @@
                                 </select>
                             </div>
                             <div class="col-md-3 mb-3">
-                                <label class="form-label">Estado</label>
-                                <select class="form-select" th:field="*{status}">
+                                <label class="form-label" th:if="${ticket.id != null}">Estado</label>
+                                <select class="form-select" th:if="${ticket.id != null}" th:field="*{status}">
                                     <option value="Abierto">Abierto</option>
                                     <option value="En progreso">En progreso</option>
                                     <option value="Cerrado">Cerrado</option>
                                 </select>
+                                <input type="hidden" th:if="${ticket.id == null}" th:field="*{status}" />
+                                <div class="form-text" th:if="${ticket.id == null}">Los tickets nuevos se registran como abiertos.</div>
                             </div>
                         </div>
 

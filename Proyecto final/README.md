@@ -1,223 +1,117 @@
-# Sistema de Gestión de Tickets con Spring Boot y Thymeleaf
+# Sistema de Gestión de Tickets
 
-## 1. Información general
-El presente proyecto consiste en el desarrollo de un sistema de gestión de tickets para soporte técnico, aplicando conceptos del curso de Marcos de Desarrollo Web. La solución se implementó utilizando Bootstrap para la interfaz y Spring Boot con Thymeleaf para la lógica del backend y la renderización dinámica de vistas.
+Aplicación web académica para registrar y administrar incidencias de soporte técnico. La versión actual usa Java, Spring Boot, Spring Web y Thymeleaf: el servidor procesa las solicitudes y genera las páginas HTML con los datos de los tickets.
 
-La aplicación permite gestionar incidencias de servicio, registrar nuevas solicitudes y seguir el estado de cada caso mediante un panel de control. El proyecto se diseñó con enfoque académico y busca evidenciar la integración de herramientas de frontend y backend según el sílabo del curso.
+## Tecnologías
 
-## 2. Objetivo del proyecto
-El objetivo principal fue desarrollar una aplicación web funcional para la administración de tickets, incorporando elementos del desarrollo web moderno y demostrando la integración de:
-- Bootstrap para diseño responsivo y componentes visuales
-- Spring Boot para la arquitectura del backend
-- Thymeleaf para la generación dinámica de páginas y formularios
-- Java como lenguaje principal para la lógica de negocio
-
-## 3. Justificación
-Durante la primera etapa del proyecto, la solución se enfocaba principalmente en una interfaz estática con HTML, CSS y JavaScript. Si bien esa versión permitía simular la gestión de tickets, no reflejaba de manera completa el contenido curricular del curso, especialmente la Unidad 2 relacionada con Spring Web y Thymeleaf.
-
-Por esta razón, se realizó una mejora significativa del flujo del sistema para pasar de una versión únicamente frontend a una aplicación web con estructura MVC, más cercana a una solución real y adecuada para la segunda presentación.
-
-## 4. Tecnologías utilizadas
-- Java
+- Java 17
 - Spring Boot 3.3.3
 - Spring Web
 - Thymeleaf
-- Bootstrap 5
+- Jakarta Bean Validation
 - Maven
-- HTML5
-- CSS3
+- Bootstrap y HTML
 
-## 5. Arquitectura propuesta
-La solución se diseñó bajo una arquitectura MVC con los siguientes componentes:
-- Modelo: clase Ticket
-- Vista: templates HTML con Thymeleaf
-- Controlador: TicketController
-- Servicio: TicketService
+Las dependencias y versiones principales están definidas en `pom.xml`.
 
-Este enfoque permite separar responsabilidades y facilita el mantenimiento del sistema, además de cumplir con los principios básicos del desarrollo web moderno.
+## Funcionalidades implementadas
 
-## 6. Funcionalidades implementadas
-La aplicación incluye las siguientes funcionalidades:
-- Dashboard con indicadores generales
-- Visualización del número total de tickets
-- Conteo de tickets abiertos, en progreso y cerrados
-- Listado de incidencias
-- Registro de nuevos tickets
-- Edición de tickets existentes
-- Eliminación de tickets
-- Consulta de detalle de cada registro
-- Validación de formularios con mensajes de error
+- Panel con el total de tickets y conteos por estado.
+- Listado, detalle, creación, edición y eliminación de tickets.
+- Validación de título, descripción y solicitante con mensajes en el formulario.
+- Asignación inicial del estado `Abierto`; al editar se puede cambiar el estado.
+- Descarga de los tickets actuales en formato CSV.
+- Datos de ejemplo cargados al iniciar la aplicación.
 
-## 7. Flujo de uso
-1. El usuario ingresa al dashboard principal.
-2. Visualiza un resumen de la actividad del sistema.
-3. Accede a la sección de tickets.
-4. Registra una nueva incidencia o edita una existente.
-5. Se procesa la solicitud desde el backend.
-6. La vista se actualiza con Thymeleaf y muestra los cambios en la interfaz.
+## Rutas principales
 
-## 8. Estructura del proyecto
+| Método | Ruta | Función |
+|---|---|---|
+| `GET` | `/` | Muestra el panel. |
+| `GET` | `/tickets` | Muestra el listado. |
+| `GET` | `/tickets/new` | Abre el formulario de creación. |
+| `GET` | `/tickets/{id}` | Muestra el detalle de un ticket. |
+| `GET` | `/tickets/edit/{id}` | Abre el formulario de edición. |
+| `POST` | `/tickets` | Crea o actualiza un ticket. |
+| `POST` | `/tickets/delete/{id}` | Elimina un ticket. |
+| `GET` | `/tickets/download` | Descarga los datos como CSV. |
+
+## Organización del código
+
 ```text
-Proyecto final/
-├── pom.xml
-├── README.md
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── com/example/ticketapp/
-│   │   │       ├── TicketManagementApplication.java
-│   │   │       ├── controller/
-│   │   │       ├── model/
-│   │   │       └── service/
-│   │   └── resources/
-│   │       ├── application.properties
-│   │       └── templates/
-│   │           ├── dashboard.html
-│   │           ├── tickets.html
-│   │           ├── ticket-form.html
-│   │           └── ticket-detail.html
-│   └── test/
-│       └── java/com/example/ticketapp/TicketControllerTest.java
-└── target/
+src/main/java/com/example/ticketapp/
+├── TicketManagementApplication.java  # Inicio de Spring Boot
+├── controller/TicketController.java  # Rutas y flujo web
+├── model/Ticket.java                 # Datos y reglas de validación
+└── service/TicketService.java        # Operaciones sobre tickets
+
+src/main/resources/
+├── application.properties
+└── templates/
+    ├── dashboard.html
+    ├── tickets.html
+    ├── ticket-form.html
+    └── ticket-detail.html
+
+src/test/java/com/example/ticketapp/
+└── TicketControllerTest.java
 ```
 
-## 9. Ejecución del proyecto
-Requisitos:
-- Java instalado
-- Maven instalado
+## Relación con la Unidad 2: Introducción a Spring
 
-Pasos para ejecutar:
+| Semana | Tema del sílabo | Evidencia en el proyecto |
+|---|---|---|
+| 5 | Backend, frameworks y Spring Boot | El backend está escrito en Java. Spring Boot configura e inicia la aplicación desde `TicketManagementApplication`; `pom.xml` declara Spring Web, Thymeleaf y la validación. |
+| 6 | Spring Web | `TicketController` recibe solicitudes HTTP con `@GetMapping` y `@PostMapping`, obtiene datos del servicio y selecciona la vista que debe responder. |
+| 7 | Thymeleaf | Las plantillas usan expresiones `th:text`, `th:each`, `th:href`, `th:action`, `th:object` y `th:field` para mostrar datos, generar enlaces y enlazar formularios. |
+| 8 | Integración de Spring Web y Thymeleaf | El controlador prepara el modelo, Thymeleaf renderiza la página, el formulario envía cambios al backend y la vista se vuelve a mostrar con el resultado o los errores de validación. |
+
+La aplicación renderiza HTML en el servidor. Aunque el sílabo describe la construcción de un sitio estático, este proyecto integra formularios y procesamiento en el backend, por lo que el resultado es dinámico.
+
+## Glosario del sílabo
+
+- **Aplicación web:** programa al que se accede desde un navegador mediante solicitudes HTTP. Aquí permite consultar y gestionar tickets.
+- **Frontend:** parte que ve y utiliza la persona. En este proyecto son las páginas HTML, sus estilos y formularios.
+- **Backend:** parte que se ejecuta en el servidor y procesa solicitudes y datos. Aquí está implementado en Java con Spring.
+- **Framework:** estructura de software que ofrece componentes y convenciones para desarrollar una aplicación. Spring proporciona mecanismos para organizar y ejecutar el backend.
+- **Spring:** framework de Java utilizado para construir aplicaciones. En este proyecto gestiona componentes e integra la capa web.
+- **Spring Boot:** herramienta de Spring que simplifica la configuración y el arranque de la aplicación, con dependencias declaradas en Maven.
+- **Spring Web:** módulo usado para recibir solicitudes HTTP y definir rutas y controladores web.
+- **Controlador (`@Controller`):** componente que conecta una ruta web con la lógica necesaria y la vista de respuesta.
+- **Modelo:** objeto Java que representa los datos manejados por la aplicación. `Ticket` contiene identificador, título, descripción, solicitante, prioridad y estado.
+- **Servicio (`@Service`):** componente que agrupa las operaciones de negocio. `TicketService` consulta, guarda, actualiza, cuenta y elimina tickets.
+- **Vista:** plantilla que define el HTML presentado al usuario. Las vistas de este proyecto están en `src/main/resources/templates`.
+- **Thymeleaf:** motor de plantillas que combina HTML con expresiones para insertar datos y enlazar formularios.
+- **Modelo de vista (`Model`):** contenedor que el controlador utiliza para entregar datos a una plantilla.
+- **Validación:** comprobación de los datos recibidos. `@Valid`, `@NotBlank` y `@Size` verifican los campos y permiten presentar errores.
+- **Maven:** herramienta que administra dependencias y tareas de compilación y prueba mediante `pom.xml`.
+
+## Ejecutar el proyecto
+
+Requisitos: Java 17 o posterior y Maven instalados.
+
+Desde esta carpeta, ejecutar las pruebas:
+
 ```bash
 mvn test
+```
+
+Iniciar el servidor:
+
+```bash
 mvn spring-boot:run
 ```
 
-Luego abrir la siguiente URL en el navegador:
-```text
-http://localhost:8080
-```
+Abrir [http://localhost:8080](http://localhost:8080).
 
-## 10. Fragmentos de código relevantes
+La configuración del puerto está en `src/main/resources/application.properties`.
 
-### 10.1 Controlador principal
-El siguiente fragmento muestra la lógica del controlador web, donde se definen las rutas para mostrar el dashboard, listar tickets y registrar cambios.
+## Alcance y limitaciones
 
-```java
-@Controller
-public class TicketController {
-    private final TicketService ticketService;
+- Los tickets se guardan en una lista en memoria. Los cambios se pierden al detener o reiniciar la aplicación.
+- No se configuró una base de datos, inicio de sesión ni API REST.
+- Las pruebas actuales verifican la carga del panel y la descarga CSV; no cubren todas las operaciones de tickets.
 
-    public TicketController(TicketService ticketService) {
-        this.ticketService = ticketService;
-    }
+## Verificación
 
-    @GetMapping("/")
-    public String dashboard(Model model) {
-        model.addAttribute("tickets", ticketService.getAllTickets());
-        model.addAttribute("totalTickets", ticketService.getAllTickets().size());
-        model.addAttribute("openTickets", ticketService.countByStatus("Abierto"));
-        model.addAttribute("closedTickets", ticketService.countByStatus("Cerrado"));
-        return "dashboard";
-    }
-
-    @PostMapping("/tickets")
-    public String saveTicket(@Valid @ModelAttribute("ticket") Ticket ticket, BindingResult result) {
-        if (result.hasErrors()) {
-            return "ticket-form";
-        }
-
-        ticketService.save(ticket);
-        return "redirect:/tickets";
-    }
-}
-```
-
-Explicación:
-- La anotación `@Controller` indica que esta clase maneja peticiones HTTP.
-- `@GetMapping("/")` carga la vista del dashboard.
-- `@PostMapping("/tickets")` recibe un formulario y guarda el registro.
-- `Model` permite enviar datos desde Java a la vista de Thymeleaf.
-
-### 10.2 Servicio de negocio
-La lógica de gestión de tickets se encapsula en un servicio para mantener la aplicación ordenada y fácil de escalar.
-
-```java
-@Service
-public class TicketService {
-    private final List<Ticket> tickets = new ArrayList<>();
-    private final AtomicLong sequence = new AtomicLong(1);
-
-    public TicketService() {
-        tickets.add(new Ticket(sequence.getAndIncrement(), "No funciona la impresora", "La impresora del laboratorio 3 no responde y no imprime documentos.", "María", "Alta", "Abierto"));
-        tickets.add(new Ticket(sequence.getAndIncrement(), "Correo corporativo", "Problemas para iniciar sesión en el correo institucional.", "Carlos", "Media", "En progreso"));
-    }
-
-    public List<Ticket> getAllTickets() {
-        return tickets;
-    }
-
-    public Ticket save(Ticket ticket) {
-        if (ticket.getId() == null) {
-            ticket.setId(sequence.getAndIncrement());
-            tickets.add(ticket);
-        }
-        return ticket;
-    }
-}
-```
-
-Explicación:
-- `@Service` marca esta clase como componente de negocio.
-- Se usa una lista en memoria para almacenar los tickets durante la ejecución.
-- `AtomicLong` permite generar identificadores únicos.
-- La lógica del servicio centraliza la gestión de registros, evitando mezclar negocio con vista.
-
-### 10.3 Vista con Thymeleaf
-La siguiente parte muestra cómo se genera un formulario usando Thymeleaf y enlaces dinámicos.
-
-```html
-<form th:action="@{/tickets}" th:object="${ticket}" method="post">
-    <input type="hidden" th:field="*{id}" />
-
-    <div class="mb-3">
-        <label class="form-label">Título</label>
-        <input type="text" class="form-control" th:field="*{title}" required minlength="5" />
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Descripción</label>
-        <textarea class="form-control" rows="4" th:field="*{description}" required minlength="10"></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Guardar</button>
-</form>
-```
-
-Explicación:
-- `th:action` indica la ruta del controlador que recibirá el formulario.
-- `th:object="${ticket}"` vincula el formulario con el objeto Java.
-- `th:field` conecta los campos HTML con las propiedades del modelo.
-- Thymeleaf facilita la construcción de formularios y la validación del contenido enviado.
-
-## 11. Resultados obtenidos
-Se logró una versión funcional del sistema que cumple con el enfoque académico del curso, incorporando la parte de Spring Web y Thymeleaf que faltaba en la propuesta inicial. La aplicación presenta una interfaz más ordenada, mejor estructura interna y un flujo más realista de gestión de tickets.
-
-Además, la solución ya fue verificada con pruebas automáticas y la compilación final tuvo resultado exitoso.
-
-## 12. Verificación técnica
-Se ejecutó la validación del proyecto con Maven y el resultado fue exitoso:
-
-```bash
-mvn test
-```
-
-Resultado verificado:
-- 1 prueba ejecutada
-- 0 fallos
-- 0 errores
-- BUILD SUCCESS
-
-## 13. Conclusión
-El proyecto representa una mejora significativa respecto a la primera versión, al pasar de una solución estática a una aplicación web dinámica con backend. Este cambio permite evidenciar mejor los conocimientos de frameworks frontend y backend vistos durante el curso, especialmente en la integración de Bootstrap, Spring Boot y Thymeleaf.
-
-La implementación actual se presenta como una propuesta sólida, funcional y apropiada para la segunda entrega del proyecto final, con un enfoque técnico claro y una presentación visual adecuada para la evaluación académica.
+`mvn test` se ejecutó correctamente: 2 pruebas, 0 fallos y 0 errores.

@@ -1,6 +1,6 @@
 package pe.edu.utp.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,9 +14,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller 
 @RequestMapping("celulares")
 public class CelularController {
-    @Autowired 
-    private CelularService celularService;
-
+   
+    private final CelularService celularService;
+    public CelularController(CelularService celularService){
+        this.celularService=celularService;
+    }
     @GetMapping("/lista")
     public String listarCelulares(Model model){
         model.addAttribute("celulares",celularService.listarTodos());

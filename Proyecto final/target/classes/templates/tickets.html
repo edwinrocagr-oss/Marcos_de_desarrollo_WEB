@@ -102,7 +102,7 @@
                         <td>
                             <div class="d-flex gap-2">
                                 <a class="btn btn-sm btn-primary" th:href="@{/tickets/edit/{id}(id=${ticket.id})}">Editar</a>
-                                <form th:action="@{/tickets/delete/{id}(id=${ticket.id})}" method="post" style="display:inline;">
+                                <form th:action="@{/tickets/delete/{id}(id=${ticket.id})}" method="post" style="display:inline;" onsubmit="return confirm('¿Está seguro de eliminar este ticket? Esta acción no se puede deshacer.');">
                                     <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
                                 </form>
                             </div>

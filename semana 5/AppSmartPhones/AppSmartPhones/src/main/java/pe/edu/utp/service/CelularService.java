@@ -25,4 +25,17 @@ public class CelularService {
     public void guardar(Celular celular){
         celularRepository.save(celular);
     }
+    //Si existe un objeto similar. va actualizar, sino agrega el objeto
+    //Seguro no va a correr XDDD
+    Optional<Celular>existente = findByNumeroSerie(celular.getNumeroSerie());
+    if(existente.isPresent()){
+        int index = celulares.indexOf(existente.get());
+        celulares.set(index, celular);
+    }else{
+        celulares.add(celular);
+    }
+    }
+    public boolean exists(String numeroSerie){
+        return celulares.stream().anyMatch(c -> c.getNumeroSerie().equals(numeroSerie));
+    }
 }
