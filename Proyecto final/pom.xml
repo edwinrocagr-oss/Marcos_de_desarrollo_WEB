@@ -18,7 +18,7 @@
     <description>Ticket management app using Spring Boot and Thymeleaf</description>
 
     <properties>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
     </properties>
 
     <dependencies>
