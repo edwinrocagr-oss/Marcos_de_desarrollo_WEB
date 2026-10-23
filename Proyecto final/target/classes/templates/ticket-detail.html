@@ -27,6 +27,7 @@
         </div>
         <div class="card-body">
             <p><strong>Solicitante:</strong> <span th:text="${ticket.requester}">Nombre</span></p>
+            <p><strong>Categoría:</strong> <span th:text="${ticket.category.name}">Hardware</span></p>
             <p><strong>Prioridad:</strong> <span th:text="${ticket.priority}">Media</span></p>
             <p><strong>Descripción:</strong></p>
             <p th:text="${ticket.description}">Descripción del problema.</p>

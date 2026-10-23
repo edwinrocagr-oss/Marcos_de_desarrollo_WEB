@@ -7,6 +7,8 @@ Aplicación web académica para registrar y administrar incidencias de soporte t
 - Java 17
 - Spring Boot 3.3.3
 - Spring Web
+- Spring Data JPA y Hibernate
+- PostgreSQL JDBC Driver
 - Thymeleaf
 - Jakarta Bean Validation
 - Maven
@@ -18,10 +20,13 @@ Las dependencias y versiones principales están definidas en `pom.xml`.
 
 - Panel con el total de tickets y conteos por estado.
 - Listado, detalle, creación, edición y eliminación de tickets.
-- Validación de título, descripción y solicitante con mensajes en el formulario.
+- Búsqueda por título, solicitante, descripción o categoría, sin distinguir mayúsculas de minúsculas.
+- Persistencia de tickets y categorías en PostgreSQL mediante JPA/Hibernate.
+- Relación entre tickets y categorías: cada ticket pertenece a una categoría.
+- Validación de título, descripción, solicitante, prioridad y categoría con mensajes en el formulario.
 - Asignación inicial del estado `Abierto`; al editar se puede cambiar el estado.
 - Descarga de los tickets actuales en formato CSV.
-- Datos de ejemplo cargados al iniciar la aplicación.
+- Datos de ejemplo cargados en la base de datos al iniciar, solo si las tablas están vacías.
 
 ## Rutas principales
 
@@ -29,6 +34,7 @@ Las dependencias y versiones principales están definidas en `pom.xml`.
 |---|---|---|
 | `GET` | `/` | Muestra el panel. |
 | `GET` | `/tickets` | Muestra el listado. |
+| `GET` | `/tickets?q=texto` | Busca coincidencias en título, solicitante, descripción y categoría. |
 | `GET` | `/tickets/new` | Abre el formulario de creación. |
 | `GET` | `/tickets/{id}` | Muestra el detalle de un ticket. |
 | `GET` | `/tickets/edit/{id}` | Abre el formulario de edición. |
@@ -41,9 +47,13 @@ Las dependencias y versiones principales están definidas en `pom.xml`.
 ```text
 src/main/java/com/example/ticketapp/
 ├── TicketManagementApplication.java  # Inicio de Spring Boot
-├── controller/TicketController.java  # Rutas y flujo web
-├── model/Ticket.java                 # Datos y reglas de validación
-└── service/TicketService.java        # Operaciones sobre tickets
+├── config/DemoDataInitializer.java   # Categorías y tickets iniciales
+├── controller/TicketController.java  # Rutas, formularios y validación
+├── dto/TicketForm.java               # Datos del formulario y reglas
+├── model/Category.java               # Entidad de categorías
+├── model/Ticket.java                 # Entidad con relación a categoría
+├── repository/                       # Repositorios Spring Data JPA
+└── service/TicketService.java        # Operaciones de negocio y persistencia
 
 src/main/resources/
 ├── application.properties
@@ -55,6 +65,9 @@ src/main/resources/
 
 src/test/java/com/example/ticketapp/
 └── TicketControllerTest.java
+
+src/test/resources/
+└── application.properties            # Base PostgreSQL separada para las pruebas
 ```
 
 ## Relación con la Unidad 2: Introducción a Spring
@@ -67,6 +80,29 @@ src/test/java/com/example/ticketapp/
 | 8 | Integración de Spring Web y Thymeleaf | El controlador prepara el modelo, Thymeleaf renderiza la página, el formulario envía cambios al backend y la vista se vuelve a mostrar con el resultado o los errores de validación. |
 
 La aplicación renderiza HTML en el servidor. Aunque el sílabo describe la construcción de un sitio estático, este proyecto integra formularios y procesamiento en el backend, por lo que el resultado es dinámico.
+
+## Relación con la Unidad 3: Spring con bases de datos
+
+| Semana | Tema del sílabo | Evidencia en el proyecto |
+|---|---|---|
+| 9 | ORM, Hibernate, Spring Data y configuración PostgreSQL | Las dependencias JPA y el driver PostgreSQL están en `pom.xml`; `application.properties` configura la conexión. Hibernate crea o actualiza las tablas según las entidades. |
+| 10 | JPA y operaciones CRUD | `Ticket` y `Category` son entidades. `TicketRepository` y `CategoryRepository` extienden `JpaRepository`; `TicketService` usa sus métodos para listar, buscar, guardar, actualizar y eliminar. |
+| 11 | Relaciones, restricciones y Spring Validation | `Ticket` tiene una relación `@ManyToOne` obligatoria con `Category`. `TicketForm` declara restricciones; `TicketController` activa la validación con `@Valid` y Thymeleaf muestra los errores. |
+| 12 | Integración de JPA, Hibernate y Spring Web | Los formularios Thymeleaf envían datos al controlador; el servicio los convierte en entidades, Spring Data los persiste en PostgreSQL y la vista presenta los registros guardados. |
+
+### Glosario de la Unidad 3
+
+- **Base de datos:** almacenamiento persistente. A diferencia de la lista temporal anterior, PostgreSQL conserva los tickets al reiniciar la aplicación.
+- **ORM:** técnica que relaciona objetos Java con tablas de una base de datos.
+- **JPA:** especificación de Java para mapear entidades y realizar operaciones de persistencia.
+- **Hibernate:** implementación de JPA utilizada por Spring Boot para crear consultas y mapear entidades.
+- **Spring Data JPA:** genera operaciones comunes de base de datos a partir de interfaces repositorio.
+- **Entidad:** clase Java que representa una tabla; aquí, `Ticket` y `Category`.
+- **Repositorio:** interfaz para consultar y modificar entidades; extiende `JpaRepository`.
+- **Relación `@ManyToOne`:** muchos tickets pueden apuntar a una categoría.
+- **DTO:** objeto que transporta los datos del formulario y sus reglas de validación; aquí es `TicketForm`.
+- **Spring Validation:** valida los datos recibidos con anotaciones como `@NotBlank`, `@NotNull` y `@Size`.
+- **CRUD:** crear, leer, actualizar y eliminar registros.
 
 ## Glosario del sílabo
 
@@ -88,7 +124,23 @@ La aplicación renderiza HTML en el servidor. Aunque el sílabo describe la cons
 
 ## Ejecutar el proyecto
 
-Requisitos: Java 17 o posterior y Maven instalados.
+Requisitos: JDK 17, Maven y PostgreSQL instalados. Inicia el servicio PostgreSQL antes de ejecutar la aplicación.
+
+Crear dos bases de datos una sola vez desde pgAdmin o `psql`:
+
+```sql
+CREATE DATABASE ticket_management;
+CREATE DATABASE ticket_management_test;
+```
+
+La aplicación usa el usuario `postgres` por defecto. Desde una terminal PowerShell abierta en la carpeta del proyecto, ingresa la contraseña solo en la sesión actual:
+
+```powershell
+$env:DB_PASSWORD = Read-Host "Contraseña de PostgreSQL"
+mvn spring-boot:run
+```
+
+No guardes la contraseña real en el repositorio. La URL de ejecución predeterminada apunta a `localhost:5432/ticket_management`; las pruebas usan `ticket_management_test`. Si usas otro puerto o nombre, define `DB_URL` o `TEST_DB_URL`. La aplicación usa el puerto 8081 para evitar el Apache local que ocupa el 8080; puedes cambiarlo con `SERVER_PORT`.
 
 Desde esta carpeta, ejecutar las pruebas:
 
@@ -96,22 +148,16 @@ Desde esta carpeta, ejecutar las pruebas:
 mvn test
 ```
 
-Iniciar el servidor:
-
-```bash
-mvn spring-boot:run
-```
-
-Abrir [http://localhost:8080](http://localhost:8080).
+Al ejecutar `mvn spring-boot:run` con la contraseña configurada, abrir [http://localhost:8081](http://localhost:8081).
 
 La configuración del puerto está en `src/main/resources/application.properties`.
 
 ## Alcance y limitaciones
 
-- Los tickets se guardan en una lista en memoria. Los cambios se pierden al detener o reiniciar la aplicación.
-- No se configuró una base de datos, inicio de sesión ni API REST.
-- Las pruebas actuales verifican la carga del panel y la descarga CSV; no cubren todas las operaciones de tickets.
+- La aplicación y las pruebas usan PostgreSQL. Las pruebas apuntan a una base separada (`ticket_management_test`) y usan `ddl-auto=create-drop`, que crea el esquema al iniciar las pruebas y lo elimina al terminar.
+- No se implementó inicio de sesión ni una API REST independiente; el flujo principal devuelve páginas Thymeleaf.
+- Hibernate usa `ddl-auto=update` para actualizar el esquema durante el desarrollo. Para producción se recomienda administrar cambios con migraciones.
 
 ## Verificación
 
-`mvn test` se ejecutó correctamente: 2 pruebas, 0 fallos y 0 errores.
+Verificación realizada contra PostgreSQL 18 local: 7 pruebas, 0 fallos y 0 errores. Se cubren panel, lista, exportación, creación, edición, eliminación y validación de datos. Las pruebas usan la base separada `ticket_management_test`.

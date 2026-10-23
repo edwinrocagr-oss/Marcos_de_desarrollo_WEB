@@ -24,10 +24,10 @@
         <div class="col-md-8">
             <div class="card shadow-sm">
                 <div class="card-header">
-                    <h3 class="mb-0" th:text="${ticket.id != null} ? 'Editar ticket' : 'Nuevo ticket'">Nuevo ticket</h3>
+                    <h3 class="mb-0" th:text="${ticketForm.id != null} ? 'Editar ticket' : 'Nuevo ticket'">Nuevo ticket</h3>
                 </div>
                 <div class="card-body">
-                    <form th:action="@{/tickets}" th:object="${ticket}" method="post">
+                    <form th:action="@{/tickets}" th:object="${ticketForm}" method="post">
                         <input type="hidden" th:field="*{id}" />
 
                         <div class="mb-3">
@@ -57,14 +57,22 @@
                                 </select>
                             </div>
                             <div class="col-md-3 mb-3">
-                                <label class="form-label" th:if="${ticket.id != null}">Estado</label>
-                                <select class="form-select" th:if="${ticket.id != null}" th:field="*{status}">
+                                <label class="form-label">Categoría</label>
+                                <select class="form-select" th:field="*{categoryId}">
+                                    <option value="">Selecciona una categoría</option>
+                                    <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}">Hardware</option>
+                                </select>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" th:if="${ticketForm.id != null}">Estado</label>
+                                <select class="form-select" th:if="${ticketForm.id != null}" th:field="*{status}">
                                     <option value="Abierto">Abierto</option>
                                     <option value="En progreso">En progreso</option>
                                     <option value="Cerrado">Cerrado</option>
                                 </select>
-                                <input type="hidden" th:if="${ticket.id == null}" th:field="*{status}" />
-                                <div class="form-text" th:if="${ticket.id == null}">Los tickets nuevos se registran como abiertos.</div>
+                                <input type="hidden" th:if="${ticketForm.id == null}" th:field="*{status}" />
+                                <div class="form-text" th:if="${ticketForm.id == null}">Los tickets nuevos se registran como abiertos.</div>
                             </div>
                         </div>
 

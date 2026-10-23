@@ -1,0 +1,9 @@
+com\example\ticketapp\dto\TicketForm.class
+com\example\ticketapp\model\Ticket.class
+com\example\ticketapp\service\TicketService.class
+com\example\ticketapp\repository\CategoryRepository.class
+com\example\ticketapp\controller\TicketController.class
+com\example\ticketapp\repository\TicketRepository.class
+com\example\ticketapp\TicketManagementApplication.class
+com\example\ticketapp\config\DemoDataInitializer.class
+com\example\ticketapp\model\Category.class

@@ -1,5 +1,6 @@
 package com.example.ticketapp.controller;
 
+import com.example.ticketapp.dto.TicketForm;
 import com.example.ticketapp.model.Ticket;
 import com.example.ticketapp.service.TicketService;
 import jakarta.validation.Valid;
@@ -30,12 +31,13 @@ public class TicketController {
 
     @GetMapping("/tickets/download")
     public ResponseEntity<byte[]> exportTickets() {
-        StringBuilder csv = new StringBuilder("ID,Titulo,Descripcion,Solicitante,Prioridad,Estado\n");
+        StringBuilder csv = new StringBuilder("ID,Titulo,Descripcion,Solicitante,Categoria,Prioridad,Estado\n");
         ticketService.getAllTickets().forEach(ticket -> csv.append(String.join(",",
                 csvValue(ticket.getId()),
                 csvValue(ticket.getTitle()),
                 csvValue(ticket.getDescription()),
                 csvValue(ticket.getRequester()),
+            csvValue(ticket.getCategory().getName()),
                 csvValue(ticket.getPriority()),
                 csvValue(ticket.getStatus())))
                 .append("\n"));
@@ -52,17 +54,22 @@ public class TicketController {
     }
 
     @GetMapping("/tickets")
-    public String listTickets(Model model) {
-        model.addAttribute("tickets", ticketService.getAllTickets());
-        model.addAttribute("ticket", new Ticket());
+    public String listTickets(@RequestParam(required = false) String q, Model model) {
+        String query = q == null ? "" : q.trim();
+        model.addAttribute("tickets", query.isEmpty()
+                ? ticketService.getAllTickets()
+                : ticketService.searchTickets(query));
+        model.addAttribute("q", query);
         return "tickets";
     }
 
     @GetMapping("/tickets/new")
     public String newTicket(Model model) {
-        Ticket ticket = new Ticket();
-        ticket.setStatus("Abierto");
-        model.addAttribute("ticket", ticket);
+        TicketForm ticketForm = new TicketForm();
+        ticketForm.setPriority("Media");
+        ticketForm.setStatus("Abierto");
+        model.addAttribute("ticketForm", ticketForm);
+        addCategories(model);
         return "ticket-form";
     }
 
@@ -82,29 +89,39 @@ public class TicketController {
         if (ticket == null) {
             return "redirect:/tickets";
         }
-        model.addAttribute("ticket", ticket);
+        TicketForm ticketForm = new TicketForm();
+        ticketForm.setId(ticket.getId());
+        ticketForm.setTitle(ticket.getTitle());
+        ticketForm.setDescription(ticket.getDescription());
+        ticketForm.setRequester(ticket.getRequester());
+        ticketForm.setPriority(ticket.getPriority());
+        ticketForm.setStatus(ticket.getStatus());
+        ticketForm.setCategoryId(ticket.getCategory().getId());
+        model.addAttribute("ticketForm", ticketForm);
+        addCategories(model);
         return "ticket-form";
     }
 
     @PostMapping("/tickets")
-    public String saveTicket(@Valid @ModelAttribute("ticket") Ticket ticket, BindingResult result) {
-        boolean newTicket = ticket.getId() == null;
+    public String saveTicket(@Valid @ModelAttribute("ticketForm") TicketForm ticketForm, BindingResult result, Model model) {
+        boolean newTicket = ticketForm.getId() == null;
         if (newTicket) {
-            ticket.setStatus("Abierto");
+            ticketForm.setStatus("Abierto");
         }
 
         if (result.hasErrors()) {
+            addCategories(model);
             return "ticket-form";
         }
 
-        if (ticket.getPriority() == null || ticket.getPriority().isBlank()) {
-            ticket.setPriority("Media");
+        if (ticketForm.getPriority() == null || ticketForm.getPriority().isBlank()) {
+            ticketForm.setPriority("Media");
         }
-        if (ticket.getStatus() == null || ticket.getStatus().isBlank()) {
-            ticket.setStatus("Abierto");
+        if (ticketForm.getStatus() == null || ticketForm.getStatus().isBlank()) {
+            ticketForm.setStatus("Abierto");
         }
 
-        ticketService.save(ticket);
+        ticketService.save(ticketForm);
         return "redirect:/tickets";
     }
 
@@ -112,5 +129,9 @@ public class TicketController {
     public String deleteTicket(@PathVariable Long id) {
         ticketService.deleteById(id);
         return "redirect:/tickets";
+    }
+
+    private void addCategories(Model model) {
+        model.addAttribute("categories", ticketService.getAllCategories());
     }
 }
