@@ -7,7 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
-
+//JPQL - join fetch//
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("select ticket from Ticket ticket join fetch ticket.category order by ticket.id")
     List<Ticket> findAllWithCategory();

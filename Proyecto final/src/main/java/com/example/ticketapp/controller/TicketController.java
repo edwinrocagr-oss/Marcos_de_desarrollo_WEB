@@ -12,8 +12,13 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Comparator;
+import java.util.List;
+
 @Controller
 public class TicketController {
+    private static final int TICKETS_PER_PAGE = 10;
+
     private final TicketService ticketService;
 
     public TicketController(TicketService ticketService) {
@@ -22,9 +27,14 @@ public class TicketController {
 
     @GetMapping("/")
     public String dashboard(Model model) {
-        model.addAttribute("tickets", ticketService.getAllTickets());
-        model.addAttribute("totalTickets", ticketService.getAllTickets().size());
+        List<Ticket> allTickets = ticketService.getAllTickets();
+        model.addAttribute("tickets", allTickets.stream()
+                .sorted(Comparator.comparing(Ticket::getId).reversed())
+                .limit(6)
+                .toList());
+        model.addAttribute("totalTickets", allTickets.size());
         model.addAttribute("openTickets", ticketService.countByStatus("Abierto"));
+        model.addAttribute("inProgressTickets", ticketService.countByStatus("En progreso"));
         model.addAttribute("closedTickets", ticketService.countByStatus("Cerrado"));
         return "dashboard";
     }
@@ -54,12 +64,27 @@ public class TicketController {
     }
 
     @GetMapping("/tickets")
-    public String listTickets(@RequestParam(required = false) String q, Model model) {
+    public String listTickets(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "1") int page,
+            Model model) {
         String query = q == null ? "" : q.trim();
-        model.addAttribute("tickets", query.isEmpty()
+        List<Ticket> matchingTickets = query.isEmpty()
                 ? ticketService.getAllTickets()
-                : ticketService.searchTickets(query));
+                : ticketService.searchTickets(query);
+        int totalItems = matchingTickets.size();
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalItems / TICKETS_PER_PAGE));
+        int currentPage = Math.min(Math.max(page, 1), totalPages);
+        int startIndex = (currentPage - 1) * TICKETS_PER_PAGE;
+        int endIndex = Math.min(startIndex + TICKETS_PER_PAGE, totalItems);
+
+        model.addAttribute("tickets", matchingTickets.subList(startIndex, endIndex));
         model.addAttribute("q", query);
+        model.addAttribute("page", currentPage);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalItems", totalItems);
+        model.addAttribute("startItem", totalItems == 0 ? 0 : startIndex + 1);
+        model.addAttribute("endItem", endIndex);
         return "tickets";
     }
 

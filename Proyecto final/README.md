@@ -26,7 +26,9 @@ Las dependencias y versiones principales están definidas en `pom.xml`.
 - Validación de título, descripción, solicitante, prioridad y categoría con mensajes en el formulario.
 - Asignación inicial del estado `Abierto`; al editar se puede cambiar el estado.
 - Descarga de los tickets actuales en formato CSV.
-- Datos de ejemplo cargados en la base de datos al iniciar, solo si las tablas están vacías.
+- 30 tickets de demostración disponibles para probar búsqueda y paginación; al iniciar se agregan los que falten, sin duplicar registros existentes.
+- Listado paginado de 10 tickets por página, también al filtrar resultados.
+- Interfaz adaptable a móviles con navegación consistente, panel de resumen, formularios y ficha de detalle.
 
 ## Rutas principales
 
@@ -57,6 +59,7 @@ src/main/java/com/example/ticketapp/
 
 src/main/resources/
 ├── application.properties
+├── static/css/app.css               # Estilos compartidos y adaptables
 └── templates/
     ├── dashboard.html
     ├── tickets.html

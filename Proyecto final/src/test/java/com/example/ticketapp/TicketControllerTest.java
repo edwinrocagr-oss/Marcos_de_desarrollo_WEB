@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -97,6 +98,27 @@ class TicketControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("tickets"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Hardware")));
+    }
+
+    @Test
+    void shouldShowTenTicketsPerPageAndKeepSearchAcrossPages() throws Exception {
+        MvcResult result = mockMvc.perform(get("/tickets").param("page", "2").param("q", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("tickets"))
+                .andExpect(model().attribute("page", 2))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Página 2 de ")))
+                .andReturn();
+
+        int totalItems = (int) result.getModelAndView().getModel().get("totalItems");
+        int totalPages = (int) result.getModelAndView().getModel().get("totalPages");
+        assertEquals((totalItems + 9) / 10, totalPages);
+        assertEquals(10, assertInstanceOf(java.util.List.class,
+                result.getModelAndView().getModel().get("tickets")).size());
+        mockMvc.perform(get("/tickets").param("page", "2").param("q", "e"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("page", 2))
+                .andExpect(model().attribute("q", "e"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("q=e")));
     }
 
         @Test
