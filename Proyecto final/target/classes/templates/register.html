@@ -18,7 +18,7 @@
         <h1>Crea tu cuenta</h1>
         <p>Regístrate para enviar solicitudes.</p>
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-        <form th:action="@{/register}" method="post"><label>Usuario</label><input class="form-control" name="username"
+        <form th:action="@{/register}" method="post" novalidate><label>Usuario</label><input class="form-control" name="username"
                 pattern="[a-zA-Z0-9._-]{3,80}" required><label>Contraseña</label><input class="form-control"
                 name="password" type="password" minlength="8" required><button
                 class="btn btn-primary w-100 mt-3">Registrarme</button></form><a th:href="@{/login}">Volver al

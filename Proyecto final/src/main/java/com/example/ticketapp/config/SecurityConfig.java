@@ -41,10 +41,15 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain web(HttpSecurity h) throws Exception {
-        return h.authorizeHttpRequests(a -> a.requestMatchers("/login", "/register", "/css/**", "/js/**", "/error")
-                .permitAll().requestMatchers("/admin/**", "/tickets/edit/**", "/tickets/delete/**", "/tickets/download")
-                .hasRole("ADMIN").anyRequest().authenticated())
-                .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
+        return h
+        .authorizeHttpRequests(a -> a
+        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/error")
+                .permitAll()
+        .requestMatchers("/admin/**", "/tickets/edit/**", "/tickets/delete/**", "/tickets/download")
+                .hasRole("ADMIN")
+        .anyRequest().authenticated())
+                .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true)
+        .permitAll())
                 .logout(l -> l.logoutSuccessUrl("/login?logout")).build();
     }
 }

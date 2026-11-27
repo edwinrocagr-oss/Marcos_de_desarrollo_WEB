@@ -25,7 +25,7 @@
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
         <h1 th:text="${admin ? 'Todos los tickets' : 'Mis tickets'}"></h1>
         <div class="panel">
-            <form class="d-flex gap-2 mb-3" th:action="@{/tickets}"><input class="form-control" name="q" th:value="${q}"
+            <form class="d-flex gap-2 mb-3" th:action="@{/tickets}" novalidate><input class="form-control" name="q" th:value="${q}"
                     placeholder="Buscar solicitudes"><button class="btn btn-primary">Buscar</button><a th:if="${admin}"
                     class="btn btn-outline-primary" th:href="@{/tickets/download}">CSV</a></form>
             <div class="table-responsive">
@@ -42,10 +42,26 @@
                     <tbody>
                         <tr th:each="ticket:${tickets}">
                             <td th:text="${ticket.id}"></td>
-                            <td><a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}"></a></td>
+
+                            <td>
+                                <a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}"></a>
+                            </td>
+
                             <td th:text="${ticket.requester}"></td>
-                            <td th:text="${ticket.priority}"></td>
-                            <td><span class="status" th:text="${ticket.status}"></span></td>
+
+                            <td>
+                                <span class="badge" th:classappend="${ticket.priority == 'Alta' ? 'bg-danger' :
+                                  (ticket.priority == 'Media' ? 'bg-warning text-dark' :
+                                  'bg-secondary')}" th:text="${ticket.priority}">
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge" th:classappend="${ticket.status == 'Abierto' ? 'bg-danger' :
+                                  (ticket.status == 'En progreso' ? 'bg-warning text-dark' :
+                                  'bg-success')}" th:text="${ticket.status}">
+                                </span>
+                            </td>
                         </tr>
                     </tbody>
                 </table>

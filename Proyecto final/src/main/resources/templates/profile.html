@@ -24,7 +24,7 @@
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
         <h1>Mi perfil</h1>
-        <form class="panel" th:action="@{/profile}" method="post">
+        <form class="panel" th:action="@{/profile}" method="post" novalidate>
             <h3 th:text="${account.username}"></h3><label>Contraseña actual</label><input class="form-control"
                 name="oldPassword" type="password" required><label>Nueva contraseña</label><input class="form-control"
                 name="password" type="password" minlength="8" required><button class="btn btn-primary mt-3">Actualizar

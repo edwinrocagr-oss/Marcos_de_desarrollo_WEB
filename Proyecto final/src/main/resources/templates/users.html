@@ -24,7 +24,7 @@
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
         <h1>Gestión de usuarios</h1>
-        <form class="panel mb-3" th:action="@{/admin/users}" method="post">
+        <form class="panel mb-3" th:action="@{/admin/users}" method="post" novalidate>
             <h3>Crear cuenta</h3><label>Usuario</label><input class="form-control" name="username" required
                 pattern="[a-zA-Z0-9._-]{3,80}"><label>Contraseña</label><input class="form-control" type="password"
                 name="password" minlength="8" required><label>Rol</label><select class="form-select" name="role">

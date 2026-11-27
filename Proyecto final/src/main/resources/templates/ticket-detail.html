@@ -55,7 +55,7 @@
                 <p th:text="${reply.message}"></p>
             </div>
             <form th:if="${ticket.status != 'Cerrado'}" th:action="@{/tickets/{id}/reply(id=${ticket.id})}"
-                method="post"><textarea class="form-control" name="message" maxlength="2000" required
+                method="post" novalidate><textarea class="form-control" name="message" maxlength="2000" required
                     placeholder="Escribe una respuesta..."></textarea><button class="btn btn-primary mt-2">Enviar
                     respuesta</button></form>
         </section>

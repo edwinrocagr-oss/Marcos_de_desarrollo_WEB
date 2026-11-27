@@ -24,7 +24,7 @@
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
         <h1>Categorías</h1>
-        <form class="panel" th:action="@{/admin/categories}" method="post"><label>Nueva categoría</label><input
+        <form class="panel" th:action="@{/admin/categories}" method="post" novalidate><label>Nueva categoría</label><input
                 class="form-control" name="name" maxlength="80" required><button
                 class="btn btn-primary mt-3">Agregar</button></form>
         <div class="panel mt-3">

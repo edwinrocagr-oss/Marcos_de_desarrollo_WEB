@@ -17,11 +17,20 @@ public class JwtService {
     }
 
     public String generate(String username) {
-        return Jwts.builder().subject(username).issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 3600000)).signWith(key).compact();
+        return Jwts.builder()
+            .subject(username)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + 3600000))
+            .signWith(key)
+            .compact();
     }
 
     public String subject(String token) {
-        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject();
+        return Jwts.parser()
+        .verifyWith(key)
+        .build()
+        .parseSignedClaims(token)
+        .getPayload()
+        .getSubject();
     }
 }

@@ -24,7 +24,7 @@
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
         <h1>Solicitud de soporte</h1>
-        <form class="panel" th:action="@{/tickets}" th:object="${ticketForm}" method="post"><input type="hidden"
+        <form class="panel" th:action="@{/tickets}" th:object="${ticketForm}" method="post" novalidate><input type="hidden"
                 th:field="*{id}">
             <div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">
                 <div th:each="err:${#fields.allErrors()}" th:text="${err}"></div>
