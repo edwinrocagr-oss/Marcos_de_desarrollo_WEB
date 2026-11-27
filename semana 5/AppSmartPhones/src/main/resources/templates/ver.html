@@ -4,15 +4,24 @@
     <meta charset="UTF-8">
     <title>Detalle del Celular</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Detalle del Celular</h3>
+                <!-- Header con nombre de usuario -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>Detalle del Celular</h3>
+                    <div>
+                        <span th:if="${user}" class="badge bg-primary p-2">
+                            <i class="fas fa-user me-1"></i> 
+                            <span th:text="${user.nombreCompleto != null ? user.nombreCompleto : user.username}"></span>
+                        </span>
                     </div>
+                </div>
+                
+                <div class="card">
                     <div class="card-body">
                         <div class="text-center mb-4">
                             <img th:if="${celular.fotoUrl}" th:src="${celular.fotoUrl}" 
@@ -46,14 +55,29 @@
                             </tr>
                         </table>
                         
-                        <div class="d-flex justify-content-between">
-                            <a href="/celulares/lista" class="btn btn-secondary">Volver</a>
+                        <div class="d-flex justify-content-between align-items-center">
                             <div>
+                                <a href="/celulares/lista" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Volver
+                                </a>
+                                
+                                <!-- ✅ Botón Dashboard SOLO para ADMIN -->
+                                <a th:if="${esAdmin}" href="/admin/dashboard" class="btn btn-success">
+                                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                                </a>
+                            </div>
+                            
+                            <!-- ✅ Solo ADMIN puede editar y eliminar -->
+                            <div th:if="${esAdmin}">
                                 <a th:href="@{/celulares/editar/{id}(id=${celular.numeroSerie})}" 
-                                   class="btn btn-warning">Editar</a>
+                                   class="btn btn-warning">
+                                   <i class="fas fa-edit"></i> Editar
+                                </a>
                                 <a th:href="@{/celulares/eliminar/{id}(id=${celular.numeroSerie})}" 
                                    class="btn btn-danger" 
-                                   onclick="return confirm('¿Está seguro de eliminar este celular?')">Eliminar</a>
+                                   onclick="return confirm('¿Está seguro de eliminar este celular?')">
+                                   <i class="fas fa-trash"></i> Eliminar
+                                </a>
                             </div>
                         </div>
                     </div>

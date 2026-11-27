@@ -215,3 +215,59 @@ body {
         padding: 1.25rem;
     }
 }
+
+:root {
+    --brand: #2459d3;
+    --brand-dark: #1743ac;
+    --canvas: #f0f4fa;
+    --ink: #152744
+}
+
+.app-navbar {
+    background: linear-gradient(110deg, #102344, #214e9b);
+    padding-block: 1rem
+}
+
+.page-heading {
+    background: linear-gradient(115deg, #132e59, #2459a8);
+    color: white;
+    border: 0
+}
+
+.page-heading .eyebrow,
+.page-heading .text-secondary {
+    color: #dce9ff !important
+}
+
+.summary-card {
+    border-top: 4px solid #3674db
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    transition: transform .15s
+}
+
+.login-page {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at top left, #3567b7, #102344 70%)
+}
+
+.login-card {
+    width: min(100%, 430px);
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 24px 80px #07172d55
+}
+
+.table tbody tr:hover {
+    --bs-table-hover-bg: #edf4ff
+}
+
+.btn:focus-visible {
+    outline: 3px solid #8bb5ff;
+    outline-offset: 2px
+}

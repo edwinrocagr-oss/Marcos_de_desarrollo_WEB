@@ -15,13 +15,14 @@ public class TicketForm {
     @Size(min = 10, max = 1000, message = "La descripción debe tener entre 10 y 1000 caracteres")
     private String description;
 
-    @NotBlank(message = "El solicitante es obligatorio")
     @Size(max = 120, message = "El solicitante no puede superar 120 caracteres")
     private String requester;
 
     @NotBlank(message = "Selecciona una prioridad")
+    @jakarta.validation.constraints.Pattern(regexp = "Baja|Media|Alta", message = "Prioridad inválida")
     private String priority;
 
+    @jakarta.validation.constraints.Pattern(regexp = "Abierto|En progreso|Cerrado", message = "Estado inválido")
     private String status;
 
     @NotNull(message = "Selecciona una categoría")

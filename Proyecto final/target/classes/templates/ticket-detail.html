@@ -1,73 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="'Ticket #' + ${ticket.id} + ' | Gestión de tickets'">Detalle del ticket | Gestión de tickets</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark app-navbar shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="/">Mesa de ayuda</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
-                aria-controls="mainNavigation" aria-expanded="false" aria-label="Abrir navegación">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNavigation">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="/">Panel</a></li>
-                <li class="nav-item"><a class="nav-link active" href="/tickets">Tickets</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
 
-<main class="container app-main">
-    <div class="mb-3">
-        <a class="small text-decoration-none" href="/tickets">&larr; Volver al listado</a>
-    </div>
-    <div class="row justify-content-center">
-        <div class="col-lg-9">
-        <article class="surface-card overflow-hidden">
-        <header class="border-bottom p-4 p-md-5">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-                <div>
-                    <p class="eyebrow mb-2" th:text="'Ticket #' + ${ticket.id}">Ticket #1</p>
-                    <h1 class="h3 fw-bold mb-0" th:text="${ticket.title}">Título</h1>
-                </div>
-                <span class="badge fs-6" th:text="${ticket.status}" th:classappend="${ticket.status == 'Abierto'} ? 'bg-danger' : (${ticket.status == 'En progreso'} ? 'bg-warning text-dark' : 'bg-success')">Abierto</span>
-            </div>
-        </header>
-        <div class="p-4 p-md-5">
-            <div class="row g-4 mb-4">
-                <div class="col-sm-6 col-lg-4">
-                    <div class="detail-label mb-1">Solicitante</div>
-                    <div class="detail-value" th:text="${ticket.requester}">Nombre</div>
-                </div>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="detail-label mb-1">Categoría</div>
-                    <div class="detail-value" th:text="${ticket.category.name}">Hardware</div>
-                </div>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="detail-label mb-1">Prioridad</div>
-                    <div>
-                        <span class="badge" th:text="${ticket.priority}" th:classappend="${ticket.priority == 'Alta'} ? 'bg-danger' : (${ticket.priority == 'Media'} ? 'bg-warning text-dark' : 'bg-secondary')">Media</span>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>HelpDesk | Portal de soporte</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/portal.css}" rel="stylesheet">
+</head>
+
+<body>
+    <aside>
+        <div class="brand">Help<span>Desk</span><small>PORTAL DE SOPORTE</small></div>
+        <nav><a th:href="@{/}">Inicio</a><a th:href="@{/tickets}">Tickets</a><a th:href="@{/tickets/new}">Nueva
+                solicitud</a><a th:if="${admin}" th:href="@{/admin/users}">Usuarios</a><a th:if="${admin}"
+                th:href="@{/admin/categories}">Categorías</a><a th:href="@{/profile}">Mi perfil</a></nav>
+        <form th:action="@{/logout}" method="post"><button class="btn btn-outline-light w-100">Cerrar sesión</button>
+        </form>
+    </aside>
+    <main>
+        <header><span>Centro de atención / Portal</span><strong
+                th:text="${admin ? 'Administrador' : 'Usuario'}"></strong></header>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <h1 th:text="${ticket.title}"></h1>
+        <div class="panel"><span class="status" th:text="${ticket.status}"></span>
+            <p class="mt-3" th:text="${ticket.description}"></p>
+            <p th:text="|Solicitante: ${ticket.requester} · ${ticket.priority} · ${ticket.category.name}|"></p>
+            <p th:if="${ticket.assignee != null}" th:text="|Responsable: ${ticket.assignee.username}|"></p>
+            <div th:if="${admin}"><a class="btn btn-outline-primary"
+                    th:href="@{/tickets/edit/{id}(id=${ticket.id})}">Editar estado</a><button
+                    class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delete">Eliminar</button>
+                <form class="mt-3 d-flex gap-2" th:action="@{/admin/tickets/{id}/assign(id=${ticket.id})}"
+                    method="post"><select class="form-select" name="userId" required>
+                        <option th:each="a:${agents}" th:value="${a.id}" th:text="${a.username}"></option>
+                    </select><button class="btn btn-primary">Asignar</button></form>
+                <div class="modal fade" id="delete" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content p-4">
+                            <h3>¿Eliminar ticket?</h3>
+                            <p>También se eliminarán las respuestas.</p>
+                            <form th:action="@{/tickets/delete/{id}(id=${ticket.id})}" method="post"><button
+                                    class="btn btn-danger">Confirmar</button><button type="button" class="btn btn-light"
+                                    data-bs-dismiss="modal">Cancelar</button></form>
+                        </div>
                     </div>
                 </div>
             </div>
-            <h2 class="h6 fw-bold mb-2">Descripción</h2>
-            <div class="description-box" th:text="${ticket.description}">Descripción del problema.</div>
-            <div class="d-flex flex-wrap gap-2 border-top mt-4 pt-4">
-                <a class="btn btn-primary px-4" th:href="@{/tickets/edit/{id}(id=${ticket.id})}">Editar ticket</a>
-                <a class="btn btn-outline-secondary" href="/tickets">Volver al listado</a>
+        </div>
+        <section class="panel mt-3">
+            <h3>Conversación</h3>
+            <div class="bubble" th:each="reply:${replies}"><strong th:text="${reply.author.username}"></strong><small
+                    th:text="${reply.createdAt}"></small>
+                <p th:text="${reply.message}"></p>
             </div>
-        </div>
-        </article>
-        </div>
-    </div>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <form th:if="${ticket.status != 'Cerrado'}" th:action="@{/tickets/{id}/reply(id=${ticket.id})}"
+                method="post"><textarea class="form-control" name="message" maxlength="2000" required
+                    placeholder="Escribe una respuesta..."></textarea><button class="btn btn-primary mt-2">Enviar
+                    respuesta</button></form>
+        </section>
+        <footer>HelpDesk · Mesa de ayuda | Proyecto UTP</footer>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

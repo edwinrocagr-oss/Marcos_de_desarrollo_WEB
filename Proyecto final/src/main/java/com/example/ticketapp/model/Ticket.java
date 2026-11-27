@@ -43,10 +43,34 @@ public class Ticket {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    @ManyToOne
+    @JoinColumn(name = "owner_id")
+    private AppUser owner;
+    @ManyToOne
+    @JoinColumn(name = "assignee_id")
+    private AppUser assignee;
+
+    public AppUser getOwner() {
+        return owner;
+    }
+
+    public void setOwner(AppUser u) {
+        owner = u;
+    }
+
+    public AppUser getAssignee() {
+        return assignee;
+    }
+
+    public void setAssignee(AppUser u) {
+        assignee = u;
+    }
+
     public Ticket() {
     }
 
-    public Ticket(String title, String description, String requester, String priority, String status, Category category) {
+    public Ticket(String title, String description, String requester, String priority, String status,
+            Category category) {
         this.title = title;
         this.description = description;
         this.requester = requester;

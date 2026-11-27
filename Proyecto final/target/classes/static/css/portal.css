@@ -1,0 +1,220 @@
+* {
+    box-sizing: border-box
+}
+
+body {
+    background: #f1f5fa;
+    color: #172b4d;
+    font-family: system-ui, sans-serif;
+    margin: 0
+}
+
+aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 235px;
+    background: #142947;
+    color: white;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px
+}
+
+.brand {
+    font-size: 28px;
+    font-weight: 800
+}
+
+.brand span {
+    color: #70c7ff
+}
+
+.brand small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #a7bcd8
+}
+
+nav {
+    display: grid;
+    gap: 8px
+}
+
+nav a {
+    color: #e2ebf8;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px
+}
+
+nav a:hover {
+    background: #29496c;
+    color: white
+}
+
+aside form {
+    margin-top: auto
+}
+
+main {
+    margin-left: 235px;
+    padding: 28px;
+    max-width: 1600px
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    color: #64748b;
+    margin-bottom: 24px
+}
+
+.hero {
+    background: linear-gradient(110deg, #154a91, #2379cc);
+    color: white;
+    border-radius: 18px;
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px
+}
+
+.panel {
+    background: white;
+    border: 1px solid #e0e8f2;
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: 0 4px 16px #172b4d08
+}
+
+.panel h2 {
+    font-size: 34px;
+    margin: 10px 0
+}
+
+.panel h3 {
+    font-size: 19px
+}
+
+.ticketline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e6edf5;
+    text-decoration: none;
+    color: inherit;
+    flex-wrap: wrap
+}
+
+.status {
+    background: #e5efff;
+    color: #2455a0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px
+}
+
+.bubble {
+    background: #edf4ff;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0
+}
+
+.bubble small {
+    display: block;
+    color: #64748b
+}
+
+.bubble p {
+    white-space: pre-wrap;
+    margin: 8px 0 0
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin: 14px 0 6px
+}
+
+footer {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 32px
+}
+
+.auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    background: white
+}
+
+.auth-brand {
+    height: 100%;
+    background: linear-gradient(135deg, #142947, #2379cc);
+    color: white;
+    display: grid;
+    align-content: center;
+    padding: 12%;
+}
+
+.auth-brand h1 {
+    font-size: clamp(40px, 6vw, 85px)
+}
+
+.auth-card {
+    padding: 40px;
+    width: 100%;
+    max-width: 480px;
+    margin: auto
+}
+
+.auth-card a {
+    display: block;
+    margin-top: 20px
+}
+
+@media(max-width:800px) {
+    aside {
+        position: static;
+        width: auto;
+        gap: 12px
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap
+    }
+
+    aside form {
+        margin: 0
+    }
+
+    main {
+        margin: 0;
+        padding: 16px
+    }
+
+    .hero {
+        flex-wrap: wrap
+    }
+
+    .auth {
+        grid-template-columns: 1fr
+    }
+
+    .auth-brand {
+        padding: 24px
+    }
+
+    .auth-card {
+        padding: 24px
+    }
+}

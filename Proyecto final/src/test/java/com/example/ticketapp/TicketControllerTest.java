@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+@org.springframework.security.test.context.support.WithMockUser(roles="ADMIN")
 @SpringBootTest
 @AutoConfigureMockMvc
 class TicketControllerTest {
@@ -55,7 +56,7 @@ class TicketControllerTest {
         long initialCount = ticketRepository.count();
         Long categoryId = categoryRepository.findAllByOrderByNameAsc().get(0).getId();
 
-        mockMvc.perform(post("/tickets")
+        mockMvc.perform(post("/tickets").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                         .param("title", "Pantalla sin señal")
                         .param("description", "El monitor del laboratorio no muestra imagen.")
                         .param("requester", "Luis")
@@ -77,7 +78,7 @@ class TicketControllerTest {
         long initialCount = ticketRepository.count();
         Long categoryId = categoryRepository.findAllByOrderByNameAsc().get(0).getId();
 
-        MvcResult result = mockMvc.perform(post("/tickets")
+        MvcResult result = mockMvc.perform(post("/tickets").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                         .param("title", "abc")
                         .param("description", "Descripción suficientemente larga")
                         .param("requester", "Luis")
@@ -144,7 +145,7 @@ class TicketControllerTest {
                 .orElseThrow();
         Long categoryId = categoryRepository.findAllByOrderByNameAsc().get(0).getId();
 
-        mockMvc.perform(post("/tickets")
+        mockMvc.perform(post("/tickets").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                         .param("id", ticket.getId().toString())
                         .param("title", "Correo institucional")
                         .param("description", "Problemas para iniciar sesión en el correo institucional.")
@@ -165,7 +166,7 @@ class TicketControllerTest {
                 .findFirst()
                 .orElseThrow();
 
-        mockMvc.perform(post("/tickets/delete/{id}", ticket.getId()))
+        mockMvc.perform(post("/tickets/delete/{id}", ticket.getId()).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/tickets"));
 

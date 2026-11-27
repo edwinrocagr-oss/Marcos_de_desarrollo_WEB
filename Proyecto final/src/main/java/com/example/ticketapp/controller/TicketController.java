@@ -47,7 +47,7 @@ public class TicketController {
                 csvValue(ticket.getTitle()),
                 csvValue(ticket.getDescription()),
                 csvValue(ticket.getRequester()),
-            csvValue(ticket.getCategory().getName()),
+                csvValue(ticket.getCategory().getName()),
                 csvValue(ticket.getPriority()),
                 csvValue(ticket.getStatus())))
                 .append("\n"));
@@ -60,6 +60,8 @@ public class TicketController {
 
     private String csvValue(Object value) {
         String text = value == null ? "" : String.valueOf(value);
+        if (text.matches("(?s)^[\\s]*[=+@-].*"))
+            text = "'" + text;
         return "\"" + text.replace("\"", "\"\"") + "\"";
     }
 
@@ -105,6 +107,9 @@ public class TicketController {
             return "redirect:/tickets";
         }
         model.addAttribute("ticket", ticket);
+        model.addAttribute("replies", ticketService.conversation(id));
+        if (ticketService.admin())
+            model.addAttribute("agents", ticketService.agents());
         return "ticket-detail";
     }
 
@@ -128,12 +133,19 @@ public class TicketController {
     }
 
     @PostMapping("/tickets")
-    public String saveTicket(@Valid @ModelAttribute("ticketForm") TicketForm ticketForm, BindingResult result, Model model) {
+    public String saveTicket(@Valid @ModelAttribute("ticketForm") TicketForm ticketForm, BindingResult result,
+            Model model) {
         boolean newTicket = ticketForm.getId() == null;
+        if (!newTicket)
+            ticketService.requireAdmin();
         if (newTicket) {
             ticketForm.setStatus("Abierto");
         }
 
+        if (ticketForm.getCategoryId() != null && ticketService.getAllCategories().stream()
+                .noneMatch(c -> c.getId().equals(ticketForm.getCategoryId()))) {
+            result.rejectValue("categoryId", "invalid", "La categoría no existe");
+        }
         if (result.hasErrors()) {
             addCategories(model);
             return "ticket-form";
@@ -154,6 +166,18 @@ public class TicketController {
     public String deleteTicket(@PathVariable Long id) {
         ticketService.deleteById(id);
         return "redirect:/tickets";
+    }
+
+    @PostMapping("/tickets/{id}/reply")
+    public String reply(@PathVariable Long id, @RequestParam String message) {
+        ticketService.reply(id, message);
+        return "redirect:/tickets/" + id;
+    }
+
+    @PostMapping("/admin/tickets/{id}/assign")
+    public String assign(@PathVariable Long id, @RequestParam Long userId) {
+        ticketService.assign(id, userId);
+        return "redirect:/tickets/" + id;
     }
 
     private void addCategories(Model model) {
