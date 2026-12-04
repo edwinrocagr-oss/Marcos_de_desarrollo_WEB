@@ -22,8 +22,10 @@ public class SecurityConfig {
     @Bean
     UserDetailsService users(AppUserRepository repo) {
         return name -> repo.findByUsername(name)
-                .map(u -> User.withUsername(u.getUsername()).password(u.getPasswordHash()).roles(u.getRole().name())
-                        .disabled(!u.isActive()).build())
+                .map(u -> User.withUsername(u.getUsername())
+                .password(u.getPasswordHash())
+                .roles(u.getRole().name())
+                .disabled(!u.isActive()).build())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     }
 
@@ -33,8 +35,10 @@ public class SecurityConfig {
         return h.securityMatcher("/api/**").csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(e -> e.authenticationEntryPoint((q, r, x) -> r.sendError(401)))
-                .authorizeHttpRequests(
-                        a -> a.requestMatchers("/api/auth/login").permitAll().anyRequest().authenticated())
+                .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login")
+                .permitAll()
+                .anyRequest()
+                .authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwt, users), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
@@ -42,8 +46,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain web(HttpSecurity h) throws Exception {
         return h
-        .authorizeHttpRequests(a -> a
-        .requestMatchers("/login", "/register", "/css/**", "/js/**", "/error")
+        .authorizeHttpRequests(a -> a .requestMatchers("/login", "/register", "/css/**", "/js/**", "/error")
                 .permitAll()
         .requestMatchers("/admin/**", "/tickets/edit/**", "/tickets/delete/**", "/tickets/download")
                 .hasRole("ADMIN")
